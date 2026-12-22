@@ -121,7 +121,7 @@ export const GAMES: GameInfo[] = [
             {
                 what: { en: "Shaders, sounds (synthesized) and code", pt: "Shaders, sons (sintetizados) e código" },
                 author: "BrioJS",
-                url: "https://github.com/glgreg/brio-js",
+                url: "https://github.com/brio-js/playground",
                 license: "MIT",
             },
         ],
@@ -149,7 +149,7 @@ export const GAMES: GameInfo[] = [
             {
                 what: { en: "Shaders, levels, sounds (synthesized) and code", pt: "Shaders, níveis, sons (sintetizados) e código" },
                 author: "BrioJS",
-                url: "https://github.com/glgreg/brio-js",
+                url: "https://github.com/brio-js/playground",
                 license: "MIT",
             },
         ],

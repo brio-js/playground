@@ -1,15 +1,15 @@
-# BrioJS showcase
+# BrioJS playground
 
-The project website: a landing page, four demo games and the playground, an in-browser IDE for BrioJS games.
-English is the default language and Portuguese is complete (toggle in the header, or `?lang=pt`).
+An in-browser IDE for [BrioJS](https://github.com/brio-js/brio-js) games, the demo games and their player. English is
+the default language and Portuguese is complete (toggle in the header, or `?lang=pt`).
 
-Live: <https://playground.briojs.gregorium.com> (Vercel project `brio-js-preview`, root directory `showcase`).
+Live: <https://playground.briojs.gregorium.com/playground> (Vercel project `brio-js-preview`). The landing page is another
+website, in [`brio-js/website`](https://github.com/brio-js/website); `/` redirects to it.
 
 ## Pages
 
 | Page | File | What it does |
 | --- | --- | --- |
-| Landing | `index.html`, `src/landing.ts` | Project story, a live WebGL2 scene (`public/scenes/hot-spring.js`), the game gallery |
 | Player | `play.html`, `src/play.ts` | Runs `public/games/<id>/` in an iframe with controls, features and credits |
 | Playground | `playground.html`, `src/playground.ts`, `src/ide/` | Monaco editor, file tree, drag and drop assets, sandbox, console, zip export/import |
 | Credits | `credits.html`, `src/credits.ts` | Every third-party asset, its author and license |
@@ -39,26 +39,33 @@ module graph. Nothing leaves the browser.
 ## Develop
 
 ```bash
-cd showcase
-bun install            # or npm install
-bun run dev            # builds the engine from ../src into public/engine/, then starts Vite
-bun run build          # engine + manifests + vite build into dist/ (what Vercel runs)
+bun install
+bun run dev            # bundles the engine into public/engine/, then starts Vite
+bun run build          # type check, engine, manifests and vite build into dist/ (what Vercel runs)
+npm run test:e2e       # Playwright in Chromium with SwiftShader
 ```
 
-Smoke tests (Playwright from the repository root, Chromium with SwiftShader): `bun run test` here, or
-`npx playwright test -c showcase/playwright.config.ts` from the root. They load every game in attract mode on WebGL2,
-the landing page in both languages, the player, and a playground run with error reporting.
+The tests load every game in attract mode on WebGL2, the player and the other pages in both languages, a playground run
+with error reporting, and the VR check on an emulated headset. Set `BRIO_E2E_CHROMIUM` to use a Chromium that is already
+installed.
 
-`scripts/build-engine.mjs` bundles the engine of this repository (so the site always shows the current commit) and
-`@brio-js/xr` (`public/engine/brio-xr.js`, importing the engine through the page's import map), and writes the
-engine's type declarations for the editor. `scripts/build-manifests.mjs` writes the `project.json` file lists the
-playground uses to copy a game or template. `scripts/capture-posters.mjs` renders the gallery posters from each game's
-attract mode with the repository's Playwright (run the dev server first).
+`scripts/build-engine.mjs` bundles `@brio-js/core` and `@brio-js/xr` (importing the engine through the page's import map)
+and collects the engine's type declarations for the editor. `scripts/build-manifests.mjs` writes the `project.json` file
+lists the playground uses to copy a game or template. `scripts/capture-posters.mjs` renders the posters from each game's
+attract mode (run the dev server first). A new game also needs a card and its poster in `brio-js/website`.
+
+## Engine version
+
+Games and projects run the version of `@brio-js/core` pinned in `package.json`; Dependabot proposes the new version after
+each engine release. Vercel previews use the `next` version of the engine when it is newer. To try a local engine build,
+run `npm pack` in a checkout of `brio-js/brio-js` and `bun add --no-save <path to the .tgz>` here.
+
+`@brio-js/xr` is pinned to a commit of its repository, because it is not on npm yet. Replace that with its version after
+its first release.
 
 ## Assets and licenses
 
 Credits live in `src/games.ts` and appear on the player and credits pages. Assets that may not be redistributed
 (today the BDragon1727 holy spell sheets used by Lumen Vigil) are kept in `public/games/*/assets/vendor/`, which git
-ignores: they reach the website only through CLI deploys (`vercel deploy` from the repository root, see
-`../.vercelignore`). Without them the game uses plain glowing materials instead. The synthesized sounds of Prism Stack and Comet Garden,
+ignores: they reach the website only through a CLI deploy (`vercel deploy`) from a machine that has them. Without them the game uses plain glowing materials instead. The synthesized sounds of Prism Stack and Comet Garden,
 the Capibrio illustrations and all code are original work under the repository's MIT license.
