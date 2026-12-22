@@ -1,4 +1,4 @@
-// English and Portuguese text of the game. The language comes from ?lang=pt (the showcase passes it).
+// English and Portuguese text of the game. The language comes from ?lang=pt (the player passes it).
 const TEXT = {
     en: {
         title: "Lumen Vigil",

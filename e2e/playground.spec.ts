@@ -1,14 +1,18 @@
 import { test, expect, type Page } from "@playwright/test";
-import { installFakeXR } from "../../e2e/tools/fakeXR";
+import { installFakeXR } from "./fakeXR";
 
 const GAMES = ["lumen-vigil", "araucaria-run", "prism-stack", "comet-garden"];
 
-/** Collects uncaught errors and console errors of a page (ignoring network noise unrelated to the game). */
+/**
+ * Collects uncaught errors and console errors of a page, ignoring network noise unrelated to the game and the assets
+ * in `vendor/`, which are not in this repository (see "Assets and licenses" in README.md): games run without them.
+ */
 function watchErrors(page: Page): string[] {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
-        if (message.type() === "error" && !/favicon|fonts\.g/.test(message.text())) errors.push(message.text());
+        if (message.type() === "error" && !/favicon|fonts\.g|\/assets\/vendor\//.test(message.text() + message.location().url))
+            errors.push(message.text());
     });
     return errors;
 }
@@ -27,17 +31,23 @@ for (const id of GAMES) {
 }
 
 for (const lang of ["en", "pt"]) {
-    test(`landing page renders in ${lang} with the live scene and the gallery`, async ({ page }) => {
-        const errors = watchErrors(page);
-        await page.goto(`/?lang=${lang}`);
-        await expect(page.locator("html")).toHaveAttribute("lang", lang === "pt" ? "pt-BR" : "en");
-        await expect(page.locator(".game-card")).toHaveCount(GAMES.length);
-        await expect(page.locator("#hero-stage")).toHaveClass(/live/, { timeout: 30_000 });
-        // No key may be left untranslated (a missing key renders as its own name)
-        const text = await page.locator("main").innerText();
-        expect(text).not.toMatch(/\b(hero|games|bridge|features|teaser|tcc|code|mascot|stats)\.(?!png\b)[a-z]/);
-        expect(errors).toEqual([]);
-    });
+    for (const path of ["/play?game=prism-stack", "/credits", "/404"]) {
+        test(`${path} renders in ${lang} and links to the landing page`, async ({ page }) => {
+            const errors = watchErrors(page);
+            await page.goto(`${path}${path.includes("?") ? "&" : "?"}lang=${lang}`);
+            await expect(page.locator("html")).toHaveAttribute("lang", lang === "pt" ? "pt-BR" : "en");
+            // No key may be left untranslated (a missing key renders as its own name)
+            const text = await page.locator("body").innerText();
+            expect(text).not.toMatch(/\b(nav|footer|play|credits|notfound|ide)\.[a-z]/);
+            // The landing page is another origin: its links carry the language
+            await page.route("https://briojs.gregorium.com/**", (route) =>
+                route.fulfill({ contentType: "text/html", body: "landing page" }),
+            );
+            await page.locator("a.brand").click();
+            await expect(page).toHaveURL(`https://briojs.gregorium.com/?lang=${lang}`);
+            expect(errors).toEqual([]);
+        });
+    }
 }
 
 test("player page loads a game and credits its assets", async ({ page }) => {
@@ -104,7 +114,9 @@ test("the VR check page enters an emulated session and reports the run", async (
     expect(run.fps).toBeGreaterThan(0);
     expect(run.objectsDrawn).toBeGreaterThan(50);
     expect(run.framebuffer).toMatch(/^\d+ x \d+$/);
-    const stall = run.longFrames.find((frame) => frame.gapMs >= 120);
+    // Found by its step time: on a slow machine the browser causes long gaps of its own, in any order
+    const stall = run.longFrames.find((frame) => frame.stepMs >= 120);
+    expect(stall?.gapMs).toBeGreaterThanOrEqual(120);
     expect(stall?.hint).toBe("engine step (update or render) took most of the gap");
     expect(errors).toEqual([]);
 });
@@ -115,7 +127,7 @@ function readRun(report: unknown): {
     fps: number;
     objectsDrawn: number;
     framebuffer: string;
-    longFrames: { gapMs: number; hint: string }[];
+    longFrames: { gapMs: number; stepMs: number; hint: string }[];
 } {
     const runs: unknown = typeof report === "object" && report !== null ? Reflect.get(report, "runs") : undefined;
     const run: unknown = Array.isArray(runs) ? runs[0] : undefined;
@@ -128,6 +140,7 @@ function readRun(report: unknown): {
     const longFrames = Array.isArray(frames)
         ? frames.map((frame: unknown) => ({
               gapMs: number(field(frame, "gapMs")),
+              stepMs: number(field(frame, "stepMs")),
               hint: String(field(frame, "hint")),
           }))
         : [];

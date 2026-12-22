@@ -1,5 +1,5 @@
 import "./styles/base.css";
-import "./styles/landing.css";
+import "./styles/site.css";
 import { mountChrome } from "./chrome";
 import { capySVG } from "./mascot";
 import { byId } from "./dom";

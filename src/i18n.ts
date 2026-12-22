@@ -11,9 +11,21 @@ export type StringKey = keyof typeof strings.en;
 const STORAGE_KEY = "brio.lang";
 const listeners = new Set<(lang: Lang) => void>();
 
+function store(lang: Lang): void {
+    try {
+        localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+        // ignore: the choice still applies to this page view
+    }
+}
+
 function initialLang(): Lang {
     const fromQuery = new URLSearchParams(location.search).get("lang");
-    if (fromQuery === "en" || fromQuery === "pt") return fromQuery;
+    if (fromQuery === "en" || fromQuery === "pt") {
+        // Kept, so the language of a link from the other site survives the next navigation
+        store(fromQuery);
+        return fromQuery;
+    }
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored === "en" || stored === "pt") return stored;
@@ -62,11 +74,7 @@ export function applyI18n(root: ParentNode = document): void {
 export function setLang(lang: Lang): void {
     if (lang === current) return;
     current = lang;
-    try {
-        localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-        // ignore: the choice still applies to this page view
-    }
+    store(lang);
     applyI18n();
     listeners.forEach((fn) => fn(lang));
 }

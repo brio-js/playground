@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site
+    uses: brio-js/.github/.github/workflows/site-check.yml@main
+
+  browser:
+    name: Browser
+    uses: brio-js/.github/.github/workflows/browser-tests.yml@main

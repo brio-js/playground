@@ -1,7 +1,7 @@
 // Captures public/games/<id>/poster.webp from each game's attract mode (?demo=1). A local tool, not part of the
-// build: run the dev server (npm run dev) and then `node scripts/capture-posters.mjs` from showcase/.
-// Uses the repository's Playwright (root devDependency) with a headless Chromium that has WebGL2.
-import { chromium } from "../../node_modules/playwright/index.mjs";
+// build: run the dev server (npm run dev) and then `node scripts/capture-posters.mjs`.
+// Uses Playwright with a headless Chromium that has WebGL2.
+import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
