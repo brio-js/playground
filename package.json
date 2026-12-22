@@ -1,18 +1,27 @@
 {
-    "name": "brio-showcase",
+    "name": "brio-playground",
     "private": true,
     "version": "1.0.0",
     "type": "module",
-    "description": "BrioJS showcase: landing page, demo games and the in-browser playground IDE.",
+    "description": "BrioJS playground: the in-browser IDE, the demo games and their player.",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/brio-js/playground.git"
+    },
+    "license": "MIT",
     "scripts": {
-        "engine": "node scripts/build-engine.mjs",
-        "dev": "node scripts/build-engine.mjs && vite",
-        "build": "node scripts/build-engine.mjs && tsc --noEmit && node ../scripts/check-type-escapes.mjs --project tsconfig.json && node scripts/build-manifests.mjs && vite build",
-        "typecheck": "node scripts/build-engine.mjs && tsc --noEmit && node ../scripts/check-type-escapes.mjs --project tsconfig.json",
+        "engine": "node scripts/build-engine.mjs && node scripts/build-manifests.mjs",
+        "dev": "npm run engine && vite",
+        "build": "npm run typecheck && npm run engine && vite build",
+        "typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json && node scripts/check-type-escapes.mjs --project tsconfig.json --project tsconfig.tests.json",
         "preview": "vite preview",
-        "test": "playwright test -c playwright.config.ts"
+        "test:e2e": "playwright test"
     },
     "devDependencies": {
+        "@brio-js/core": "0.4.0",
+        "@brio-js/xr": "github:brio-js/xr#df828cfa49a30d67c848a22e8240e83bb74d5066",
+        "@playwright/test": "1.64.1",
+        "@types/node": "^26.6.12",
         "typescript": "~5.9.3",
         "vite": "^8.3.6"
     },

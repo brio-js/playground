@@ -1,5 +1,5 @@
 import "./styles/base.css";
-import "./styles/landing.css";
+import "./styles/site.css";
 import "./styles/play.css";
 import { mountChrome } from "./chrome";
 import { applyI18n, getLang, onLangChange, pick, t } from "./i18n";

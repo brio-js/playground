@@ -10,3 +10,5 @@ public/games/*/assets/vendor/
 .vercel
 public/templates/*/project.json
 public/templates/index.json
+test-results/
+playwright-report/
