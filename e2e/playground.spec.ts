@@ -114,7 +114,9 @@ test("the VR check page enters an emulated session and reports the run", async (
     expect(run.fps).toBeGreaterThan(0);
     expect(run.objectsDrawn).toBeGreaterThan(50);
     expect(run.framebuffer).toMatch(/^\d+ x \d+$/);
-    const stall = run.longFrames.find((frame) => frame.gapMs >= 120);
+    // Found by its step time: on a slow machine the browser causes long gaps of its own, in any order
+    const stall = run.longFrames.find((frame) => frame.stepMs >= 120);
+    expect(stall?.gapMs).toBeGreaterThanOrEqual(120);
     expect(stall?.hint).toBe("engine step (update or render) took most of the gap");
     expect(errors).toEqual([]);
 });
@@ -125,7 +127,7 @@ function readRun(report: unknown): {
     fps: number;
     objectsDrawn: number;
     framebuffer: string;
-    longFrames: { gapMs: number; hint: string }[];
+    longFrames: { gapMs: number; stepMs: number; hint: string }[];
 } {
     const runs: unknown = typeof report === "object" && report !== null ? Reflect.get(report, "runs") : undefined;
     const run: unknown = Array.isArray(runs) ? runs[0] : undefined;
@@ -138,6 +140,7 @@ function readRun(report: unknown): {
     const longFrames = Array.isArray(frames)
         ? frames.map((frame: unknown) => ({
               gapMs: number(field(frame, "gapMs")),
+              stepMs: number(field(frame, "stepMs")),
               hint: String(field(frame, "hint")),
           }))
         : [];
