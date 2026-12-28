@@ -3,7 +3,7 @@
     "private": true,
     "version": "1.0.0",
     "type": "module",
-    "description": "BrioJS playground: the in-browser IDE, the demo games and their player.",
+    "description": "An IDE for BrioJS games in a browser tab, with the player and four demo games. No account, nothing to install.",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/brio-js/playground.git"
