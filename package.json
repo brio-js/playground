@@ -18,7 +18,7 @@
         "test:e2e": "playwright test"
     },
     "devDependencies": {
-        "@brio-js/core": "0.4.0",
+        "@brio-js/core": "0.4.1",
         "@brio-js/xr": "github:brio-js/xr#df828cfa49a30d67c848a22e8240e83bb74d5066",
         "@playwright/test": "1.64.1",
         "@types/node": "^26.6.12",

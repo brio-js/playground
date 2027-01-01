@@ -8,7 +8,7 @@
         "monaco-editor": "^0.57.0",
       },
       "devDependencies": {
-        "@brio-js/core": "0.4.0",
+        "@brio-js/core": "0.4.1",
         "@brio-js/xr": "github:brio-js/xr#df828cfa49a30d67c848a22e8240e83bb74d5066",
         "@playwright/test": "1.64.1",
         "@types/node": "^26.6.12",
@@ -18,7 +18,7 @@
     },
   },
   "packages": {
-    "@brio-js/core": ["@brio-js/core@0.4.0", "", {}, "sha512-0qjc+2Mq4R9k6eYUyxhNAmyw7DOKmsZME7Z8C/E5vUi/jCp+FInCu+e54cUlOZ9FbtI/AYl2zhjhpNZsupfu2w=="],
+    "@brio-js/core": ["@brio-js/core@0.4.1", "", {}, "sha512-0tfgM+HpxOMMJqFFcZIYNWicP5rGQdfDBZYmfN7B1KcAb25Mch2D2xXLdruFzaE06FnqxBeQAG6Zj3/kHhqsIw=="],
 
     "@brio-js/xr": ["@brio-js/xr@github:brio-js/xr#df828cf", { "peerDependencies": { "@brio-js/core": ">=0.4.0 <0.5.0" } }, "brio-js-xr-df828cf", "sha512-TzTAoVZDM0goqJaNLnVQLUrcZnWcE2r+CPhaLTcWT1wcGRgphqPSDc9mS2oMctg4LC1trJS244/EbFPeieU5Ug=="],
 
